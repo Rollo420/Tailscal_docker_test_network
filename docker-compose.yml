@@ -1,0 +1,44 @@
+services:
+  headscale:
+    image: headscale/headscale:latest
+    container_name: headscale
+    volumes:
+      - ./headscale:/etc/headscale
+      - ./headscale_data:/var/lib/headscale
+    command: serve
+    networks:
+      - net_mgmt
+    restart: unless-stopped
+
+  host1:
+    image: tailscale/tailscale:latest
+    container_name: homeserver
+    hostname: homeserver
+    privileged: true
+    environment:
+      - TS_STATE_DIR=/var/lib/tailscale
+    volumes:
+      - /dev/net/tun:/dev/net/tun
+    networks:
+      - net_a
+      - net_mgmt
+    restart: unless-stopped
+
+  host2:
+    image: tailscale/tailscale:latest
+    container_name: remote-host
+    hostname: remote-host
+    privileged: true
+    environment:
+      - TS_STATE_DIR=/var/lib/tailscale
+    volumes:
+      - /dev/net/tun:/dev/net/tun
+    networks:
+      - net_b
+      - net_mgmt
+    restart: unless-stopped
+
+networks:
+  net_mgmt:
+  net_a:
+  net_b:
